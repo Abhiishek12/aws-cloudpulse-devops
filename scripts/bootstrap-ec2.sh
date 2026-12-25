@@ -61,6 +61,7 @@ install_docker() {
 
     local arch codename
     arch="$(dpkg --print-architecture)"
+    # shellcheck disable=SC1091
     codename="$(. /etc/os-release && echo "${VERSION_CODENAME}")"
     echo "deb [arch=${arch} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${codename} stable" \
         > /etc/apt/sources.list.d/docker.list
@@ -105,7 +106,12 @@ MaxAuthTries 4
 ClientAliveInterval 300
 ClientAliveCountMax 2
 EOF
-    sshd -t && systemctl reload ssh || systemctl reload sshd
+    sshd -t
+    if systemctl is-active --quiet ssh; then
+        systemctl reload ssh
+    else
+        systemctl reload sshd
+    fi
 
     ufw default deny incoming
     ufw default allow outgoing
