@@ -29,7 +29,7 @@ jobs:
 
       - name: Run pytest
         working-directory: api
-        run: pytest -v
+        run: python -m pytest -v
 
   shell-lint:
     name: Bash Script Validation (ShellCheck)
@@ -39,9 +39,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run ShellCheck on automation scripts
-        uses: ludeeus/action-shellcheck@v2.0.0
-        with:
-          scandir: ./scripts
+        run: |
+          command -v shellcheck >/dev/null || (sudo apt-get update && sudo apt-get install -y shellcheck)
+          shellcheck scripts/*.sh
 
   docker-verify:
     name: Docker Compose & Multi-Stage Build
