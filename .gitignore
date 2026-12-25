@@ -1,0 +1,24 @@
+# Environment & Secrets
+.env
+*.pem
+*.key
+.deploy_history
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Backups & Logs
+backups/
+*.sql.gz
+*.tar.gz
+*.log
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

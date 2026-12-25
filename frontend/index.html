@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudPulse — AWS Multi-Container Telemetry</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="pulse-dot" id="globalPulse"></span>
+        <div>
+          <h1>CloudPulse</h1>
+          <p class="subtitle">Multi-Container AWS Edge &amp; Service Telemetry</p>
+        </div>
+      </div>
+
+      <div class="meta-pills">
+        <span class="pill" id="slotBadge">SLOT: --</span>
+        <span class="pill pill-muted" id="hostBadge">HOST: --</span>
+        <span class="pill pill-muted" id="cacheBadge">CACHE: --</span>
+        <button class="btn btn-secondary" id="refreshBtn" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="topology-banner" aria-label="Network Topology">
+      <div class="topo-node">
+        <span class="topo-label">Edge Ingress</span>
+        <strong>AWS VPC / SG :80</strong>
+      </div>
+      <span class="topo-arrow">&#8594;</span>
+      <div class="topo-node">
+        <span class="topo-label">Reverse Proxy</span>
+        <strong>Nginx (frontend_net)</strong>
+      </div>
+      <span class="topo-arrow">&#8594;</span>
+      <div class="topo-node">
+        <span class="topo-label">Application Tier</span>
+        <strong id="topoApiLabel">FastAPI (blue/green)</strong>
+      </div>
+      <span class="topo-arrow">&#8594;</span>
+      <div class="topo-node">
+        <span class="topo-label">Isolated Data Tier</span>
+        <strong>Postgres + Redis (backend_net)</strong>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <article class="card kpi-card">
+        <span class="kpi-label">API Health &amp; Version</span>
+        <div class="kpi-value" id="apiStatus">--</div>
+        <div class="kpi-sub" id="apiMeta">Checking /api/health...</div>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-label">PostgreSQL (Internal Net)</span>
+        <div class="kpi-value" id="pgStatus">--</div>
+        <div class="kpi-sub" id="pgMeta">Latency: --</div>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-label">Redis Cache (Internal Net)</span>
+        <div class="kpi-value" id="redisStatus">--</div>
+        <div class="kpi-sub" id="redisMeta">Latency: --</div>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="kpi-label">Monitored Services</span>
+        <div class="kpi-value" id="serviceCount">--</div>
+        <div class="kpi-sub" id="healthyCount">Operational: --</div>
+      </article>
+    </section>
+
+    <section class="grid-two">
+      <article class="card table-card">
+        <div class="card-header">
+          <div>
+            <h2>Service Registry</h2>
+            <p class="card-desc">Persisted in PostgreSQL and cached in Redis with 15s TTL</p>
+          </div>
+          <a class="link-btn" href="/api/docs" target="_blank" rel="noopener">API Docs &#8599;</a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Region</th>
+                <th>Latency</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="servicesBody">
+              <tr>
+                <td colspan="5" class="empty-row">Loading telemetry...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card form-card">
+        <div class="card-header">
+          <div>
+            <h2>Register Endpoint</h2>
+            <p class="card-desc">Writes to Postgres &amp; invalidates Redis cache</p>
+          </div>
+        </div>
+
+        <form id="serviceForm" class="stack-form">
+          <label>
+            Service Name
+            <input type="text" name="name" placeholder="e.g. Auth Microservice" required minlength="2" maxlength="80" />
+          </label>
+          <label>
+            Endpoint URL
+            <input type="text" name="endpoint" placeholder="https://auth.internal/health" required minlength="3" maxlength="255" />
+          </label>
+          <div class="form-row">
+            <label>
+              AWS Region
+              <input type="text" name="region" value="ap-south-1" required />
+            </label>
+            <label>
+              Latency (ms)
+              <input type="number" name="latency_ms" value="18" min="0" max="60000" required />
+            </label>
+          </div>
+          <label>
+            Initial Status
+            <select name="status">
+              <option value="operational">operational</option>
+              <option value="degraded">degraded</option>
+              <option value="maintenance">maintenance</option>
+              <option value="outage">outage</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" type="submit">Add to Registry</button>
+          <p class="form-feedback" id="formFeedback" role="status"></p>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <span>CloudPulse DevOps Reference Stack &bull; Nginx + FastAPI + PostgreSQL + Redis</span>
+    <a href="/api/metrics" target="_blank" rel="noopener">Prometheus /api/metrics</a>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.git/
+.github/
+docs/
+scripts/
+*.md
+.env
+.env.example
+.deploy_history
+__pycache__/
+.pytest_cache/
